@@ -48,12 +48,12 @@ export default function PriceAlertForm({
   const formSchema = z.object({
     targetPrice: z
       .number()
-      .positive("Target price must be positive")
-      .max(currentNumericPrice, "Target price must be lower than current price"),
+      .positive({ error: "Target price must be positive" })
+      .max(currentNumericPrice, { error: "Target price must be lower than current price" }),
   });
 
   // Initialize form with default values
-  const form = useForm<z.infer<typeof formSchema>>({
+  const form = useForm<z.output<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       targetPrice: Math.round((currentNumericPrice * 0.9) * 100) / 100, // Default to 10% off
@@ -62,7 +62,7 @@ export default function PriceAlertForm({
 
   // Mutation for creating price alert
   const createPriceAlertMutation = useMutation({
-    mutationFn: (data: z.infer<typeof formSchema>) => {
+    mutationFn: (data: z.output<typeof formSchema>) => {
       return apiRequest("/api/price-alerts", {
         method: "POST",
         body: {
@@ -98,7 +98,7 @@ export default function PriceAlertForm({
   });
 
   // Handle form submission
-  function onSubmit(values: z.infer<typeof formSchema>) {
+  function onSubmit(values: z.output<typeof formSchema>) {
     createPriceAlertMutation.mutate(values);
   }
 
