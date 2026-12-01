@@ -26,10 +26,10 @@ import { apiRequest } from "@/lib/queryClient";
 import { Bell, TrendingDown, DollarSign } from "lucide-react";
 
 const formSchema = z.object({
-  targetPrice: z.number().min(0.01, "Target price must be greater than $0.01").max(100000, "Target price cannot exceed $100,000"),
+  targetPrice: z.number().min(0.01, { error: "Target price must be greater than $0.01" }).max(100000, { error: "Target price cannot exceed $100,000" }),
 });
 
-type PriceAlertFormValues = z.infer<typeof formSchema>;
+type PriceAlertFormValues = z.output<typeof formSchema>;
 
 interface PriceAlertDialogProps {
   open: boolean;

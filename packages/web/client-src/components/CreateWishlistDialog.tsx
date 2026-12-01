@@ -34,19 +34,19 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { apiRequest } from "@/lib/queryClient";
 
 const formSchema = z.object({
-  name: z.string().trim().min(1, "Wishlist name is required").max(50, "Name cannot exceed 50 characters"),
+  name: z.string().trim().min(1, { error: "Wishlist name is required" }).max(50, { error: "Name cannot exceed 50 characters" }),
   recipientType: z.enum(["self", "person", "group"]).default("self"),
   recipientInputMode: z.enum(["manual", "source"]).default("manual"),
   externalContactId: z.string().trim().optional(),
-  recipientName: z.string().trim().max(80, "Recipient name cannot exceed 80 characters").optional(),
-  recipientMembers: z.string().trim().max(300, "Recipient members cannot exceed 300 characters").optional(),
-  occasion: z.string().max(50, "Event cannot exceed 50 characters").optional(),
+  recipientName: z.string().trim().max(80, { error: "Recipient name cannot exceed 80 characters" }).optional(),
+  recipientMembers: z.string().trim().max(300, { error: "Recipient members cannot exceed 300 characters" }).optional(),
+  occasion: z.string().max(50, { error: "Event cannot exceed 50 characters" }).optional(),
   isPublic: z.boolean().default(false),
   occasionDate: z.string().optional(),
   isRecurring: z.boolean().default(false),
   recurrence: z.enum(["yearly", "monthly"]),
-  reminderDays: z.coerce.number().min(0).max(90).default(7),
-  description: z.string().max(200, "Description cannot exceed 200 characters").optional(),
+  reminderDays: z.number().min(0).max(90).default(7),
+  description: z.string().max(200, { error: "Description cannot exceed 200 characters" }).optional(),
 }).superRefine((values, context) => {
   if (
     (values.recipientType === "person" || values.recipientType === "group")
@@ -54,14 +54,15 @@ const formSchema = z.object({
     && !values.recipientName?.trim()
   ) {
     context.addIssue({
-      code: z.ZodIssueCode.custom,
+      code: "custom",
       path: ["recipientName"],
       message: "Recipient name is required",
+      input: values.recipientName,
     });
   }
 });
 
-export type CreateWishlistFormValues = z.infer<typeof formSchema>;
+export type CreateWishlistFormValues = z.output<typeof formSchema>;
 
 type ContactQualityLevel = "high" | "medium" | "low";
 
@@ -108,7 +109,7 @@ export default function CreateWishlistDialog({
   onCreateWishlist,
   isPending
 }: CreateWishlistDialogProps) {
-  const form = useForm<CreateWishlistFormValues>({
+  const form = useForm<z.input<typeof formSchema>, unknown, CreateWishlistFormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       name: "",

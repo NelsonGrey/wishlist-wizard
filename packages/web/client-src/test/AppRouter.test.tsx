@@ -154,9 +154,16 @@ describe('AppRouter Smoke Tests', () => {
 
       render(<AppRouter />);
 
-      await waitFor(() => {
-        expect(screen.getByText('A plan for every wishlist workflow')).toBeInTheDocument();
-      });
+      // Copy is still this h1 (pages/Subscriptions.tsx). The route is lazy, and
+      // the marketing gate stays closed until the mocked Remote Config read
+      // resolves, so the default 1s waitFor times out on a busy CI runner.
+      expect(
+        await screen.findByRole(
+          'heading',
+          { level: 1, name: 'A plan for every wishlist workflow' },
+          { timeout: 5000 },
+        ),
+      ).toBeInTheDocument();
     });
 
     it('should render public pages without authentication', async () => {
