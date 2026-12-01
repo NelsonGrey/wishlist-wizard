@@ -14,7 +14,8 @@ permissions:
 jobs:
   readiness-gate:
     name: Validate Release Readiness
-    runs-on: ubuntu-latest
+    # Playwright 1.60 has no ubuntu26.04 browser builds; ubuntu-latest is 26.04.
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
 
     steps:
