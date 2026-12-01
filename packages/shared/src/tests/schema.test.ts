@@ -226,4 +226,62 @@ describe('Schema Validation', () => {
       expect(result.success).toBe(true);
     });
   });
+
+  describe('Zod 4 insert schema contract', () => {
+    it('strips unknown keys and does not invent database defaults', () => {
+      const withExtraKey = insertUserSchema.safeParse({
+        username: 'testuser',
+        email: 'test@example.com',
+        password: 'Password123!',
+        unexpected: 'stripped',
+      });
+      expect(withExtraKey.success).toBe(true);
+      if (withExtraKey.success) {
+        expect(withExtraKey.data).not.toHaveProperty('unexpected');
+      }
+
+      const omittedDefaults = insertWishlistSchema.safeParse({
+        name: 'Simple Wishlist',
+        userId: 1,
+        shareId: 'abc123def456ghi789jkl012mno345pqr',
+      });
+      expect(omittedDefaults.success).toBe(true);
+      if (omittedDefaults.success) {
+        expect(omittedDefaults.data.isPublic).toBeUndefined();
+        expect(omittedDefaults.data.isCollaborative).toBeUndefined();
+      }
+    });
+
+    it('rejects numeric strings for integer columns and keeps json records partial', () => {
+      const numericStringId = insertWishlistSchema.safeParse({
+        name: 'Simple Wishlist',
+        userId: '1',
+        shareId: 'abc123def456ghi789jkl012mno345pqr',
+      });
+      expect(numericStringId.success).toBe(false);
+
+      const nestedJson = insertNotificationSchema.safeParse({
+        userId: 1,
+        type: 'wishlist_created',
+        title: 'New Wishlist Created',
+        content: 'A wishlist has been created.',
+        data: { wishlistId: 123, nested: { source: 'mobile' } },
+      });
+      expect(nestedJson.success).toBe(true);
+    });
+
+    it('reports validation failures on ZodError.issues', () => {
+      const missing = insertUserSchema.safeParse({ username: 'testuser' });
+      expect(missing.success).toBe(false);
+      if (!missing.success) {
+        expect(missing.error.issues.length).toBeGreaterThanOrEqual(2);
+        for (const issue of missing.error.issues) {
+          expect(typeof issue.code).toBe('string');
+          expect(typeof issue.message).toBe('string');
+          expect(Array.isArray(issue.path)).toBe(true);
+        }
+        expect(Array.isArray((missing.error as { errors?: unknown }).errors)).toBe(false);
+      }
+    });
+  });
 });

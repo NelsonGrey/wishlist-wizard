@@ -25,15 +25,17 @@ const registerSchema = z.object({
   // form's default value is `""`, so this field never actually accepted
   // being left blank despite the "(optional)" label. .or(z.literal('')))
   // makes an empty string valid too.
-  displayName: z.string().min(2, "Display name must be at least 2 characters").optional().or(z.literal('')),
-  email: z.string().trim().email("Please enter a valid email address"),
+  displayName: z.string().min(2, { error: "Display name must be at least 2 characters" }).optional().or(z.literal('')),
+  email: z.string().trim().check(
+    z.email({ error: "Please enter a valid email address" }),
+  ),
   // zod still needs some rule, but the real gating happens via
   // usePasswordPolicy's quickCheck (on submit) and the authoritative
   // checkPolicy() against the live Firebase policy right before signUp().
-  password: z.string().min(1, "Password is required"),
+  password: z.string().min(1, { error: "Password is required" }),
   confirmPassword: z.string(),
 }).refine(data => data.password === data.confirmPassword, {
-  message: "Passwords do not match",
+  error: "Passwords do not match",
   path: ["confirmPassword"],
 });
 
