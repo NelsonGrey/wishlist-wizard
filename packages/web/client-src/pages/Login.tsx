@@ -18,8 +18,10 @@ import AppOfflineNotice from "@/components/AppOfflineNotice";
 
 // Define form validation schema - Updated for Firebase Auth (email instead of username)
 const loginSchema = z.object({
-  email: z.string().trim().email("Please enter a valid email address"),
-  password: z.string().min(6, "Password must be at least 6 characters"),
+  email: z.string().trim().check(
+    z.email({ error: "Please enter a valid email address" }),
+  ),
+  password: z.string().min(6, { error: "Password must be at least 6 characters" }),
 });
 
 type LoginFormValues = z.infer<typeof loginSchema>;

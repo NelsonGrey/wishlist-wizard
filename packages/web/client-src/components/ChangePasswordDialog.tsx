@@ -18,14 +18,14 @@ import { usePasswordPolicy } from "@/hooks/usePasswordPolicy";
 import { getFirebaseAuthErrorMessage } from "@/lib/firebase-auth-errors";
 
 const changePasswordSchema = z.object({
-  currentPassword: z.string().min(1, "Current password is required"),
+  currentPassword: z.string().min(1, { error: "Current password is required" }),
   // zod still needs some rule, but the real gating happens via
   // usePasswordPolicy's quickCheck (on submit) and the authoritative
   // checkPolicy() against the live Firebase policy right before updatePassword().
-  newPassword: z.string().min(1, "New password is required"),
+  newPassword: z.string().min(1, { error: "New password is required" }),
   confirmPassword: z.string(),
 }).refine(data => data.newPassword === data.confirmPassword, {
-  message: "Passwords do not match",
+  error: "Passwords do not match",
   path: ["confirmPassword"],
 });
 

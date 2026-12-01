@@ -46,13 +46,13 @@ export const MAX_CONTRIBUTION_AMOUNT = 10000;
 const formSchema = z.object({
   contributionAmount: z
     .number()
-    .min(MIN_CONTRIBUTION_AMOUNT, "Minimum contribution is $0.50")
-    .max(MAX_CONTRIBUTION_AMOUNT, "Maximum contribution is $10,000"),
-  message: z.string().max(500, "Message cannot exceed 500 characters").optional(),
+    .min(MIN_CONTRIBUTION_AMOUNT, { error: "Minimum contribution is $0.50" })
+    .max(MAX_CONTRIBUTION_AMOUNT, { error: "Maximum contribution is $10,000" }),
+  message: z.string().max(500, { error: "Message cannot exceed 500 characters" }).optional(),
   isAnonymous: z.boolean().default(false),
 });
 
-type ContributionFormValues = z.infer<typeof formSchema>;
+type ContributionFormValues = z.output<typeof formSchema>;
 
 interface ContributionDialogProps {
   open: boolean;
@@ -110,7 +110,7 @@ function ContributionForm({
   const elements = useElements();
   const { toast } = useToast();
 
-  const form = useForm<ContributionFormValues>({
+  const form = useForm<z.input<typeof formSchema>, unknown, ContributionFormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       contributionAmount: 0,
