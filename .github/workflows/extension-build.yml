@@ -60,7 +60,8 @@ concurrency:
 jobs:
   build:
     name: Build Browser Extensions
-    runs-on: ubuntu-latest
+    # Playwright 1.60 has no ubuntu26.04 browser builds; ubuntu-latest is 26.04.
+    runs-on: ubuntu-24.04
     
     steps:
       - name: Checkout code

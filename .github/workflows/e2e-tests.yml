@@ -24,7 +24,8 @@ concurrency:
 jobs:
   smoke-test:
     name: Smoke Test (Dev Environment)
-    runs-on: ubuntu-latest
+    # Playwright 1.60 has no ubuntu26.04 browser builds; ubuntu-latest is 26.04.
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
 
     steps:
@@ -103,7 +104,8 @@ jobs:
 
   tier1-tests:
     name: Tier 1 Tests (Basic Features)
-    runs-on: ubuntu-latest
+    # Playwright 1.60 has no ubuntu26.04 browser builds; ubuntu-latest is 26.04.
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.base_ref == 'main')
 
@@ -138,7 +140,8 @@ jobs:
 
   tier2-tests:
     name: Tier 2 Tests (Advanced Features)
-    runs-on: ubuntu-latest
+    # Playwright 1.60 has no ubuntu26.04 browser builds; ubuntu-latest is 26.04.
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     if: github.event_name == 'workflow_dispatch'
 
